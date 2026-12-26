@@ -1,0 +1,17 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and package
+        run: |
+          mkdir -p Payload/News.app
+          xcrun -sdk iphoneos swiftc -target arm64-apple-ios16.0 -parse-as-library NewsApp.swift -o Payload/News.app/News
+          cp Info.plist Payload/News.app/
+          zip -r News.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: News-ipa
+          path: News.ipa
